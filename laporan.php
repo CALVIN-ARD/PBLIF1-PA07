@@ -11,6 +11,8 @@ include 'koneksi.php';
 $jenis      = $_GET['jenis'] ?? "";
 $periode    = mysqli_real_escape_string($koneksi, $_GET['periode'] ?? "");
 $id_anggota = (int) ($_GET['anggota'] ?? 0);
+$status     = $_GET['status'] ?? "";
+$cari       = mysqli_real_escape_string($koneksi, trim($_GET['cari'] ?? ""));
 ?>
 <!doctype html>
 <html lang="id">
@@ -26,8 +28,9 @@ $id_anggota = (int) ($_GET['anggota'] ?? 0);
   <div class="atas">
     <a class="merk" href="dashboard.php"><img src="logo.svg" alt="Logo"> Iuran Kas Kelas</a>
 
-    <form class="cari" method="get" action="">
-      <input type="search" name="cari" placeholder="Pencarian" disabled>
+    <form class="cari" method="get" action="laporan.php">
+      <input type="hidden" name="tampil" value="1"><input type="hidden" name="jenis" value="rekap">
+      <input type="search" name="cari" placeholder="Pencarian" value="<?php echo htmlspecialchars($_GET['cari'] ?? ''); ?>">
     </form>
 
     <details class="dropdown">
@@ -47,9 +50,11 @@ $id_anggota = (int) ($_GET['anggota'] ?? 0);
 
       <a href="dashboard.php">Dashboard</a>
 
+      <?php if (($_SESSION['role'] ?? '') === 'bendahara') { ?>
       <a href="anggota.php">Data Master</a>
 
       <a href="pembayaran.php">Transaksi</a>
+      <?php } ?>
 
       <a href="laporan.php" class="aktif">Laporan</a>
     </div>
@@ -100,6 +105,14 @@ $id_anggota = (int) ($_GET['anggota'] ?? 0);
               <?php } ?>
             </select>
           </div>
+          <div>
+            <label>Status bayar (khusus rekap)</label>
+            <select name="status">
+              <option value="">Semua status</option>
+              <option value="sudah" <?php if ($status == "sudah") echo 'selected'; ?>>Sudah</option>
+              <option value="belum" <?php if ($status == "belum") echo 'selected'; ?>>Belum</option>
+            </select>
+          </div>
         </div>
         <button type="submit" class="tombol">Tampilkan</button>
         <br><br>
@@ -136,6 +149,10 @@ $id_anggota = (int) ($_GET['anggota'] ?? 0);
           if ($id_anggota > 0) {
               $sql_anggota .= " WHERE id_anggota = $id_anggota";
           }
+          // Pencarian nama atau NIM anggota
+          if ($cari != "") {
+              $sql_anggota .= ($id_anggota > 0 ? " AND" : " WHERE") . " (nama LIKE '%$cari%' OR nim LIKE '%$cari%')";
+          }
           $sql_anggota .= " ORDER BY nim";
           $anggota = mysqli_query($koneksi, $sql_anggota);
 
@@ -150,6 +167,11 @@ $id_anggota = (int) ($_GET['anggota'] ?? 0);
               while ($i = mysqli_fetch_assoc($iuran)) {
                   $cek = mysqli_query($koneksi, "SELECT SUM(nominal) AS dibayar FROM pembayaran WHERE id_anggota = " . $a['id_anggota'] . " AND id_iuran = " . $i['id_iuran']);
                   $dibayar = (float) mysqli_fetch_assoc($cek)['dibayar'];
+                  // Lewati baris yang statusnya tidak sesuai pilihan filter
+                  $status_baris = ($dibayar >= $i['nominal']) ? "sudah" : "belum";
+                  if (($status == "sudah" || $status == "belum") && $status != $status_baris) {
+                      continue;
+                  }
                   $total = $total + $dibayar;
           ?>
             <tr>

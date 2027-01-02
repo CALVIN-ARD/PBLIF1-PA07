@@ -50,7 +50,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
       <button type="submit" name="login" class="tombol">Login</button>
     </form>
-    <a href="index.php" class="kembali">Kembali</a>
   </div>
 </div>
 

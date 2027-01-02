@@ -5,6 +5,11 @@ if (!isset($_SESSION['username'])) {
     header("Location: index.php");
     exit();
 }
+// Halaman ini hanya untuk bendahara
+if (($_SESSION['role'] ?? '') !== 'bendahara') {
+    header("Location: dashboard.php");
+    exit();
+}
 include 'koneksi.php';
 
 $is_bendahara = (($_SESSION['role'] ?? '') === 'bendahara');
@@ -163,7 +168,7 @@ if ($is_bendahara && $id > 0) {
               $sql .= " AND p.tanggal <= '$sampai'";
           }
           if ($cari != "") {
-              $sql .= " AND (a.nama LIKE '%$cari%' OR a.nim LIKE '%$cari%' OR i.nama_iuran LIKE '%$cari%' OR p.keterangan LIKE '%$cari%' OR p.tanggal LIKE '%$cari%')";
+              $sql .= " AND (a.nama LIKE '%$cari%' OR a.nim LIKE '%$cari%' OR i.nama_iuran LIKE '%$cari%' OR p.keterangan LIKE '%$cari%' OR p.tanggal LIKE '%$cari%' OR DATE_FORMAT(p.tanggal, '%d/%m/%Y') LIKE '%$cari%')";
           }
           $sql .= " ORDER BY p.tanggal DESC, p.id_bayar DESC";
           $query = mysqli_query($koneksi, $sql);

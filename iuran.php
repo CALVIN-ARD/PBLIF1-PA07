@@ -5,6 +5,11 @@ if (!isset($_SESSION['username'])) {
     header("Location: index.php");
     exit();
 }
+// Halaman ini hanya untuk bendahara
+if (($_SESSION['role'] ?? '') !== 'bendahara') {
+    header("Location: dashboard.php");
+    exit();
+}
 include 'koneksi.php';
 
 $is_bendahara = (($_SESSION['role'] ?? '') === 'bendahara');

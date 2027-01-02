@@ -46,8 +46,9 @@ while ($a = mysqli_fetch_assoc($anggota)) {
   <div class="atas">
     <a class="merk" href="dashboard.php"><img src="logo.svg" alt="Logo"> Iuran Kas Kelas</a>
 
-    <form class="cari" method="get" action="">
-      <input type="search" name="cari" placeholder="Pencarian" disabled>
+    <form class="cari" method="get" action="<?php echo (($_SESSION['role'] ?? '') === 'bendahara') ? 'pembayaran.php' : 'laporan.php'; ?>">
+      <?php if (($_SESSION['role'] ?? '') !== 'bendahara') { ?><input type="hidden" name="tampil" value="1"><input type="hidden" name="jenis" value="rekap"><?php } ?>
+      <input type="search" name="cari" placeholder="Pencarian">
     </form>
 
     <details class="dropdown">
@@ -67,9 +68,11 @@ while ($a = mysqli_fetch_assoc($anggota)) {
 
       <a href="dashboard.php" class="aktif">Dashboard</a>
 
+      <?php if (($_SESSION['role'] ?? '') === 'bendahara') { ?>
       <a href="anggota.php">Data Master</a>
 
       <a href="pembayaran.php">Transaksi</a>
+      <?php } ?>
 
       <a href="laporan.php">Laporan</a>
     </div>

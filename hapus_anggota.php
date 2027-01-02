@@ -27,8 +27,10 @@ if (mysqli_num_rows($cek) > 0) {
 }
 
 $result = mysqli_query($koneksi, "DELETE FROM anggota WHERE id_anggota=$id");
+// Berhasil hanya kalau ada baris yang benar-benar terhapus
+$pesan = ($result && mysqli_affected_rows($koneksi) > 0) ? 'Data berhasil dihapus' : 'Gagal menghapus data';
 echo "<script>
-    alert('Data berhasil dihapus');
+    alert('$pesan');
     window.location.href = 'anggota.php';
 </script>";
 ?>
